@@ -97,6 +97,11 @@
 
   /* setup / end */
   .setup{justify-content:center}
+  .settings{justify-content:center}
+  .settings h3{font-family:var(--mincho);font-weight:600;font-size:26px;margin:0 0 16px}
+  .summary{display:grid;grid-template-columns:5em 1fr;margin:0 0 20px;border-top:1px solid var(--line)}
+  .summary dt,.summary dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .summary dt{color:var(--sub);font-size:12px;letter-spacing:.08em;align-self:center}
   .setup h2{font-family:var(--mincho);font-weight:600;font-size:34px;line-height:1.25;margin:0 0 10px}
   .setup p{font-size:14px;color:var(--sub);line-height:1.7;margin:0 0 18px}
   .opt{margin-bottom:8px;display:grid;grid-template-columns:7.8em 1fr;gap:12px;align-items:center}
@@ -145,8 +150,12 @@
     header h1{font-size:17px}
     header .meta{display:none}
     main{grid-template-columns:1fr;grid-template-rows:minmax(0,37fr) minmax(0,63fr);gap:8px;margin-top:6px}
-    body[data-state=setup] main{grid-template-rows:minmax(0,20fr) minmax(0,80fr)}
-    body[data-state=setup] .hints{visibility:hidden}
+    body[data-state=settings] main{grid-template-rows:minmax(0,18fr) minmax(0,82fr)}
+    body[data-state=settings] .hints{visibility:hidden}
+    .settings h3{font-size:19px;margin-bottom:8px}
+    .summary{margin-bottom:10px}
+    .summary dt,.summary dd{padding:4px 0;font-size:13px}
+    .summary dt{font-size:11px}
     .legend{display:none}
     .hints text{font-size:9px;stroke-width:2.5px}
     .hints .mk{transform:scale(.8)}
@@ -201,6 +210,17 @@
       <div class="setup" id="setup">
         <h2>赤い市町村は<br>どこでしょう。</h2>
         <p>地図で色がついた市町村を、4つの選択肢から選びます。</p>
+        <dl class="summary" id="summary"></dl>
+        <div class="row">
+          <button class="btn ghost" id="toSettings">出題設定</button>
+          <button class="btn" id="start">はじめる</button>
+        </div>
+        <div class="credit">地図は国土数値情報（行政区域）を加工 ・ 湖とヒントの位置は © OpenStreetMap contributors ・ 人口は福島県の推計人口（令和8年10月1日現在）</div>
+      </div>
+
+      <!-- settings -->
+      <div class="settings hidden" id="settings">
+        <h3>出題設定</h3>
         <div class="opt">
           <div class="k">出題数</div>
           <div class="seg" data-key="count">
@@ -249,9 +269,8 @@
         </div>
         <div class="row">
           <span class="pool" id="pool"></span>
-          <button class="btn" id="start">はじめる</button>
+          <button class="btn" id="done">決定</button>
         </div>
-        <div class="credit">地図は国土数値情報（行政区域）を加工 ・ 湖とヒントの位置は © OpenStreetMap contributors ・ 人口は福島県の推計人口（令和8年10月1日現在）</div>
       </div>
 
       <!-- play -->
@@ -277,7 +296,7 @@
         <div class="mhead" id="missedHead">間違えた市町村（クリックで地図に表示）</div>
         <ul class="missed" id="missed"></ul>
         <div class="row">
-          <button class="btn ghost" id="toSetup">設定を変える</button>
+          <button class="btn ghost" id="toSetup">出題設定を変える</button>
           <button class="btn" id="again">もう一度</button>
         </div>
       </div>
@@ -402,7 +421,18 @@ function poolFor(){
 function updatePool(){
   const n = poolFor().length;
   document.getElementById('pool').innerHTML = n ? `対象<b>${n}</b>市町村` : '該当する市町村がありません';
+  document.getElementById('done').disabled = n === 0;
   document.getElementById('start').disabled = n === 0;
+  // 開始画面の設定一覧
+  const label = k => document.querySelector(`.seg[data-key="${k}"] button.on`).firstChild.textContent.trim();
+  const rows = [
+    ['出題数', opts.count === 'all' ? `全ての市町村（${n}問）` : `${Math.min(+opts.count, n)}問`],
+    ['エリア', label('area')],
+    ['人口', label('pop')],
+    ['選択肢', label('level')],
+    ['ヒント', `地図上 ${opts.hint === 'on' ? 'あり' : 'なし'} ・ 回答時 ${opts.explain === 'on' ? 'あり' : 'なし'}`],
+  ];
+  document.getElementById('summary').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
 
 function start(){
@@ -499,7 +529,7 @@ function finish(){
 
 function show(id){
   document.body.dataset.state = id;
-  for (const k of ['setup','play','end']) document.getElementById(k).classList.toggle('hidden', k !== id);
+  for (const k of ['setup','settings','play','end']) document.getElementById(k).classList.toggle('hidden', k !== id);
   if (id === 'setup') clearMap();
 }
 
@@ -507,7 +537,9 @@ document.getElementById('start').onclick = start;
 applyHint(); updatePool();
 document.getElementById('next').onclick = next;
 document.getElementById('again').onclick = start;
-document.getElementById('toSetup').onclick = () => show('setup');
+document.getElementById('toSetup').onclick = () => show('settings');
+document.getElementById('toSettings').onclick = () => show('settings');
+document.getElementById('done').onclick = () => show('setup');
 document.addEventListener('keydown', e => {
   if (document.getElementById('play').classList.contains('hidden')) return;
   if (!answered && e.key >= '1' && e.key <= '4'){
