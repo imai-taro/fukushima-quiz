@@ -99,11 +99,16 @@
   .setup{justify-content:center}
   .setup h2{font-family:var(--mincho);font-weight:600;font-size:34px;line-height:1.25;margin:0 0 10px}
   .setup p{font-size:14px;color:var(--sub);line-height:1.7;margin:0 0 18px}
-  .opt{margin-bottom:14px}
-  .opt .k{font-size:12px;color:var(--sub);letter-spacing:.12em;margin-bottom:6px}
+  .opt{margin-bottom:8px;display:grid;grid-template-columns:7.8em 1fr;gap:12px;align-items:center}
+  .opt .k{font-size:13px;color:var(--ink);font-weight:600;letter-spacing:.04em;line-height:1.3}
+  .opt .k small,.seg button small{display:block;font-size:10.5px;color:var(--sub);font-weight:400;letter-spacing:0}
+  .seg button.on small{color:#CFC8BF}
+  .pool{font-size:13px;color:var(--sub)}
+  .pool b{font-family:var(--mincho);font-size:22px;color:var(--ink);margin:0 3px}
   .seg{display:flex;border:1px solid var(--ink)}
   .seg button{flex:1;font:inherit;font-size:14px;padding:9px 6px;background:transparent;border:0;
     border-left:1px solid var(--ink);cursor:pointer;color:var(--ink);line-height:1.35}
+  .seg button{flex:1 1 auto;white-space:nowrap}
   .seg button:first-child{border-left:0}
   .seg button.on{background:var(--ink);color:var(--paper);font-weight:600}
   .big{font-family:var(--mincho);font-size:72px;font-weight:600;line-height:1;margin-top:4px}
@@ -141,6 +146,7 @@
     header .meta{display:none}
     main{grid-template-columns:1fr;grid-template-rows:minmax(0,37fr) minmax(0,63fr);gap:8px;margin-top:6px}
     body[data-state=setup] main{grid-template-rows:minmax(0,20fr) minmax(0,80fr)}
+    body[data-state=setup] .hints{visibility:hidden}
     .legend{display:none}
     .hints text{font-size:9px;stroke-width:2.5px}
     .hints .mk{transform:scale(.8)}
@@ -166,9 +172,9 @@
     .setup h2 br{display:none}
     .setup p{display:none}
     .setup h2{margin-bottom:10px}
-    .opt{margin-bottom:6px}
-    .opt .k{margin-bottom:3px}
-    .seg button{font-size:13px;padding:7px 4px}
+    .opt{margin-bottom:5px;grid-template-columns:6.4em 1fr;gap:8px}
+    .opt .k{font-size:12px}
+    .seg button{font-size:12px;padding:7px 3px;white-space:normal}
     .big{font-size:52px}
     .credit{display:block}
   }
@@ -196,15 +202,15 @@
         <h2>赤い市町村は<br>どこでしょう。</h2>
         <p>地図で色がついた市町村を、4つの選択肢から選びます。</p>
         <div class="opt">
-          <div class="k">問題数</div>
+          <div class="k">出題数</div>
           <div class="seg" data-key="count">
             <button data-v="10" class="on">10問</button>
             <button data-v="20">20問</button>
-            <button data-v="59">全59問</button>
+            <button data-v="all">全ての市町村</button>
           </div>
         </div>
         <div class="opt">
-          <div class="k">出題範囲</div>
+          <div class="k">エリア</div>
           <div class="seg" data-key="area">
             <button data-v="all" class="on">全域</button>
             <button data-v="会津">会津</button>
@@ -213,21 +219,36 @@
           </div>
         </div>
         <div class="opt">
-          <div class="k">選択肢</div>
-          <div class="seg" data-key="level">
-            <button data-v="easy" class="on">ふつう</button>
-            <button data-v="hard">むずかしい（近くの市町村）</button>
+          <div class="k">人口<small>1万人で区切り</small></div>
+          <div class="seg" data-key="pop">
+            <button data-v="big">多いところだけ</button>
+            <button data-v="small">少ないところだけ</button>
+            <button data-v="all" class="on">全て</button>
           </div>
         </div>
         <div class="opt">
-          <div class="k">地図上にヒントを表示</div>
+          <div class="k">選択肢</div>
+          <div class="seg" data-key="level">
+            <button data-v="easy" class="on">ふつう</button>
+            <button data-v="hard">むずかしい<small>近くの市町村</small></button>
+          </div>
+        </div>
+        <div class="opt">
+          <div class="k">地図上のヒント</div>
           <div class="seg" data-key="hint">
-            <button data-v="off" class="on">表示しない</button>
-            <button data-v="on">表示する</button>
+            <button data-v="on" class="on">表示する</button>
+            <button data-v="off">表示しない</button>
+          </div>
+        </div>
+        <div class="opt">
+          <div class="k">回答時のヒント<small>人口と解説文</small></div>
+          <div class="seg" data-key="explain">
+            <button data-v="on" class="on">表示する</button>
+            <button data-v="off">表示しない</button>
           </div>
         </div>
         <div class="row">
-          <span></span>
+          <span class="pool" id="pool"></span>
           <button class="btn" id="start">はじめる</button>
         </div>
         <div class="credit">地図は国土数値情報（行政区域）を加工 ・ 湖とヒントの位置は © OpenStreetMap contributors ・ 人口は福島県の推計人口（令和8年10月1日現在）</div>
@@ -332,7 +353,7 @@ function factsHtml(c){
 function kindOf(name){ return name.endsWith('市') ? '市' : name.endsWith('町') ? '町' : '村'; }
 
 // ---- state
-const opts = {count:'10', area:'all', level:'easy', hint:'off'};
+const opts = {count:'10', area:'all', pop:'all', level:'easy', hint:'on', explain:'on'};
 let qs = [], qi = 0, score = 0, answered = false, missed = [], current = null;
 
 document.querySelectorAll('.seg').forEach(seg => {
@@ -340,7 +361,7 @@ document.querySelectorAll('.seg').forEach(seg => {
     const b = e.target.closest('button'); if (!b) return;
     seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     opts[seg.dataset.key] = b.dataset.v;
-    applyHint();
+    applyHint(); updatePool();
   });
 });
 
@@ -369,9 +390,24 @@ function showCity(c, cls, withLabel){
   }
 }
 
+// 人口は1万人で区切る。推計値の出ていない4町は「全て」のときだけ出題する
+const POP_LINE = 10000;
+function poolFor(){
+  return cities.filter(c =>
+    (opts.area === 'all' || c.region === opts.area) &&
+    (opts.pop === 'all' ||
+     (opts.pop === 'big' && c.popflag === '' && c.pop >= POP_LINE) ||
+     (opts.pop === 'small' && c.pop != null && (c.pop < POP_LINE || c.popflag === 'low'))));
+}
+function updatePool(){
+  const n = poolFor().length;
+  document.getElementById('pool').innerHTML = n ? `対象<b>${n}</b>市町村` : '該当する市町村がありません';
+  document.getElementById('start').disabled = n === 0;
+}
+
 function start(){
-  let pool = opts.area === 'all' ? cities.slice() : cities.filter(c => c.region === opts.area);
-  const n = Math.min(+opts.count, pool.length);
+  const pool = poolFor(); if (!pool.length) return;
+  const n = opts.count === 'all' ? pool.length : Math.min(+opts.count, pool.length);
   qs = shuffle(pool).slice(0, n);
   qi = 0; score = 0; missed = [];
   document.getElementById('qtotal').textContent = n;
@@ -428,7 +464,7 @@ function answer(c, btn){
     `<div><span class="verdict ${ok?'ok':'ng'}">${ok?'正解':'ちがいます'}</span>` +
     `<span class="name">${current.name}<small>${current.yomi}</small></span></div>` +
     `<div class="info">${current.region} ・ ${gun}${kindOf(current.name)}` +
-    (ok ? '' : `　選んだ ${c.name} は地図の濃いグレー`) + `</div>` + factsHtml(current);
+    (ok ? '' : `　選んだ ${c.name} は地図の濃いグレー`) + `</div>` + (opts.explain === 'on' ? factsHtml(current) : '');
   document.getElementById('next').disabled = false;
   document.getElementById('next').focus();
 }
@@ -468,6 +504,7 @@ function show(id){
 }
 
 document.getElementById('start').onclick = start;
+applyHint(); updatePool();
 document.getElementById('next').onclick = next;
 document.getElementById('again').onclick = start;
 document.getElementById('toSetup').onclick = () => show('setup');
