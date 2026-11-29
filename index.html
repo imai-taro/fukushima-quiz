@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>福島県 市町村クイズ</title>
-<meta name="description" content="地図で赤くなった福島県の市町村を4択で当てるクイズ。全59市町村、人口と特徴つき。">
+<title>福島県 市町村テスト</title>
+<meta name="description" content="地図で赤くなった福島県の市町村を4択で当てるテスト。全59市町村、人口と特徴つき。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="福島県 市町村クイズ">
-<meta property="og:description" content="地図で赤くなった市町村はどこでしょう。全59市町村の4択クイズ。">
+<meta property="og:title" content="福島県 市町村テスト">
+<meta property="og:description" content="地図で赤くなった市町村はどこでしょう。全59市町村の4択テスト。">
 <meta property="og:url" content="https://imai-taro.github.io/fukushima-quiz/">
 <meta property="og:image" content="https://imai-taro.github.io/fukushima-quiz/ogp.png">
 <meta property="og:image:width" content="1200">
@@ -201,7 +201,7 @@
 <body data-state="setup">
 <div class="wrap">
   <header>
-    <h1>福島県 市町村クイズ</h1>
+    <h1>福島県 市町村テスト</h1>
     <div class="meta">全59市町村 ・ 地図は国土数値情報（行政区域）を加工 ・ 湖とヒントの位置は © OpenStreetMap contributors ・ 人口は福島県の推計人口（令和8年10月1日現在）</div>
   </header>
   <main>
@@ -548,7 +548,7 @@ function finish(){
   // Xの投稿画面を開く（Web Intent。投稿するかは本人がXの画面で決める）
   const scope = [opts.area === 'all' ? '全域' : opts.area,
                  opts.pop === 'big' ? '人口の多いところ' : opts.pop === 'small' ? '人口の少ないところ' : ''].filter(Boolean).join('・');
-  const text = `福島県 市町村クイズで ${n}問中 ${score}問正解しました（${scope}）`;
+  const text = `福島県 市町村テストで ${n}問中 ${score}問正解しました（${scope}）`;
   document.getElementById('xpost').href = 'https://twitter.com/intent/tweet?' +
     new URLSearchParams({text, url: 'https://imai-taro.github.io/fukushima-quiz/'}).toString();
   const ul = document.getElementById('missed'); ul.replaceChildren();
