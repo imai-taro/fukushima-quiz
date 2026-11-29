@@ -178,7 +178,7 @@
 <div class="wrap">
   <header>
     <h1>福島県 市町村クイズ</h1>
-    <div class="meta">全59市町村 ・ 地図は国土数値情報（行政区域）を加工 ・ 湖と名所の位置は © OpenStreetMap contributors ・ 人口は福島県の推計人口（令和8年10月1日現在）</div>
+    <div class="meta">全59市町村 ・ 地図は国土数値情報（行政区域）を加工 ・ 湖とヒントの位置は © OpenStreetMap contributors ・ 人口は福島県の推計人口（令和8年10月1日現在）</div>
   </header>
   <main>
     <div class="map">
@@ -220,7 +220,7 @@
           </div>
         </div>
         <div class="opt">
-          <div class="k">ヒント（地図に名所を表示）</div>
+          <div class="k">地図上にヒントを表示</div>
           <div class="seg" data-key="hint">
             <button data-v="off" class="on">表示しない</button>
             <button data-v="on">表示する</button>
@@ -230,7 +230,7 @@
           <span></span>
           <button class="btn" id="start">はじめる</button>
         </div>
-        <div class="credit">地図は国土数値情報（行政区域）を加工 ・ 湖と名所の位置は © OpenStreetMap contributors ・ 人口は福島県の推計人口（令和8年10月1日現在）</div>
+        <div class="credit">地図は国土数値情報（行政区域）を加工 ・ 湖とヒントの位置は © OpenStreetMap contributors ・ 人口は福島県の推計人口（令和8年10月1日現在）</div>
       </div>
 
       <!-- play -->
@@ -289,7 +289,7 @@ const lake = document.createElementNS(NS,'path');
 lake.setAttribute('d', DATA.lake); lake.setAttribute('class','lake');
 gLand.appendChild(lake);
 
-// ヒントの名所（画面上で同じ大きさに見えるよう、地図の縮尺に合わせて拡大する）
+// ヒントの地点（画面上で同じ大きさに見えるよう、地図の縮尺に合わせて拡大する）
 const hintEls = DATA.hints.map(h => {
   const g = document.createElementNS(NS,'g');
   if (h.kind === 'lake') g.setAttribute('class','lk');
